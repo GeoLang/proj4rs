@@ -230,6 +230,13 @@ pub mod catalog {
     pub fn set_builder(builder: GridBuilder) -> Option<GridBuilder> {
         CATALOG.lock().unwrap().builder.replace(builder)
     }
+
+    pub fn with_catalog<F, R>(f: F) -> R
+    where
+        F: FnOnce(&Catalog) -> R,
+    {
+        f(&CATALOG.lock().unwrap())
+    }
 }
 #[cfg(not(feature = "multi-thread"))]
 pub mod catalog {
@@ -264,5 +271,12 @@ pub mod catalog {
 
     pub fn set_builder(builder: GridBuilder) -> Option<GridBuilder> {
         CATALOG.with(|cat| cat.builder.borrow_mut().replace(builder))
+    }
+
+    pub fn with_catalog<F, R>(f: F) -> R
+    where
+        F: FnOnce(&Catalog) -> R,
+    {
+        CATALOG.with(f)
     }
 }
