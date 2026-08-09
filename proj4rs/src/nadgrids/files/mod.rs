@@ -1,10 +1,15 @@
 //!
 //! Read grid from files
 //!
-use std::env;
-use std::fs::File;
-use std::io::{BufReader, Read, Seek, SeekFrom};
-use std::path::{Path, PathBuf};
+use std::io::{Read, Seek, SeekFrom};
+
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
+use std::{
+    env,
+    fs::File,
+    io::BufReader,
+    path::{Path, PathBuf},
+};
 
 use crate::errors::{Error, Result};
 use crate::nadgrids::Catalog;
@@ -15,6 +20,7 @@ use super::header::Header;
 use ntv2::read_ntv2;
 
 /// Define a default file finder functions
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn default_file_finder(name: &str) -> Result<PathBuf> {
     let p = Path::new(name);
     match p.exists().then_some(p.into()).or_else(|| {
@@ -71,6 +77,7 @@ pub(crate) fn recognize<R: Read + Seek>(key: &str, read: &mut R) -> Result<FileT
 }
 
 /// Grid builder that read from a file
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn read_from_file(catalog: &Catalog, key: &str) -> Result<()> {
     // Use a BufReader for efficiency
     read(
